@@ -2541,6 +2541,14 @@ var STORE_OLD_SHOWN = 3;
 
 function storeReset(){ STORE_VIEW = { app:null, ver:null }; STORE_DESC_OPEN = false; }
 
+/* latest = the highest version number, not the newest date. This way the badge
+   moves by itself the moment a new release is added — nothing to fix by hand. */
+function verParts(v){ return String(v||"0").split(/[^0-9]+/).filter(function(x){ return x !== ""; }).map(Number); }
+function verCmp(a,b){
+  var x = verParts(a.version), y = verParts(b.version), n = Math.max(x.length, y.length);
+  for(var i=0;i<n;i++){ var d = (y[i]||0) - (x[i]||0); if(d) return d; }
+  return (y.ts||0) - (x.ts||0);
+}
 function loadStore(){
   var box=$("storeList"); if(!box) return;
   storeReset();
@@ -2581,7 +2589,7 @@ function loadStore(){
       });
       STORE = order.map(function(k){
         var g = groups[k];
-        g.versions.sort(function(x,y){ return (y.ts||0)-(x.ts||0); });
+        g.versions.sort(verCmp);
         var withIcon = g.versions.filter(function(v){ return v.icon; })[0];
         g.icon = withIcon ? withIcon.icon : "";
         var withShots = g.versions.filter(function(v){ return v.shots && v.shots.length; })[0];
