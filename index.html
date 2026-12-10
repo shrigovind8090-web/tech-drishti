@@ -2752,15 +2752,12 @@ function renderStoreVersion(box){
         '</div>'+
       '</div>'+
       (dl
-        ? (isGuest()
-            ? '<div class="small mut" style="margin-top:18px"><b>You must sign in to download apps.</b></div>'+
-              '<button class="btn" style="margin-top:10px; width:100%; padding:17px; font-size:17px" onclick="openGate()">Sign in to install</button>'
-            : '<button class="btn" style="margin-top:18px; width:100%; padding:17px; font-size:17px; border-radius:16px" '+
-              'data-url="'+escAttr(dl)+'" data-name="'+escAttr(appSlug(a.name)+"-"+String(v.version||"1")+".apk")+'" '+
-              'id="dlBtn" onclick="startDownload(this)">Install</button>'+
-              '<div class="dlprog" id="dlProg" aria-hidden="true"><i></i></div>'+
-              '<button class="btn ghost" id="dlAgain" hidden style="margin-top:10px; width:100%" '+
-                'onclick="startDownload(document.getElementById(\'dlBtn\'))">Download again</button>')
+        ? '<button class="btn" style="margin-top:18px; width:100%; padding:17px; font-size:17px; border-radius:16px" '+
+            'data-url="'+escAttr(dl)+'" data-name="'+escAttr(appSlug(a.name)+"-"+String(v.version||"1")+".apk")+'" '+
+            'id="dlBtn" onclick="startDownload(this)">Install</button>'+
+            '<div class="dlprog" id="dlProg" aria-hidden="true"><i></i></div>'+
+            '<button class="btn ghost" id="dlAgain" hidden style="margin-top:10px; width:100%" '+
+              'onclick="startDownload(document.getElementById(\'dlBtn\'))">Download again</button>'
         : '<div class="err" style="margin-top:16px">This version is not ready to download yet.</div>')+
     '</div>';
 
