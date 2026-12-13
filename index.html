@@ -916,13 +916,6 @@
 
     
 
-    <div class="card">
-      <div class="lbl">About Tech Drishti</div>
-      <div class="prose">
-        <p>Tech Drishti is an independent online platform. It brings live news in many languages, weather for wherever you are, a free AI assistant, market rates and instant knowledge together in one professional, accessible place.</p>
-        <p>It is fully online — everything is fetched fresh from public sources — and it is free, with nothing to install. You can sign in with Google or an email address to keep your profile with you, or simply continue as a guest. The accessibility mode is a first-class part of the platform, designed so visually impaired users can use every feature comfortably.</p>
-      </div>
-    </div>
 
     <div class="card">
       <div class="lbl">About &amp; Support</div>
@@ -2900,6 +2893,34 @@ function ytChannelId(ch){
   });
   return chain.catch(function(){ return ""; });
 }
+/* Latest uploads straight from the YouTube Data API. The old RSS route went
+   through public CORS proxies, and when those die the bell stays empty. */
+function ytFeedApi(ch){
+  var cid = ch.id || "";
+  return ytApiGet("channels", { part:"contentDetails", id:cid }).then(function(r){
+    var it = (r && r.items && r.items[0]) || null;
+    var pl = it && it.contentDetails && it.contentDetails.relatedPlaylists && it.contentDetails.relatedPlaylists.uploads;
+    if(!pl) return [];
+    return ytApiGet("playlistItems", { part:"snippet", playlistId:pl, maxResults:10 }).then(function(pr){
+      var out = [];
+      ((pr && pr.items) || []).forEach(function(x){
+        var sn = x.snippet || {};
+        var vid = sn.resourceId && sn.resourceId.videoId;
+        if(!vid) return;
+        var pub = sn.publishedAt || "";
+        var t = Date.parse(pub);
+        out.push({ id:vid, title:sn.title || "", date:pub, ts:(isNaN(t) ? 0 : t),
+                   url:"https://www.youtube.com/watch?v=" + vid,
+                   thumb:"https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg" });
+      });
+      return out;
+    });
+  });
+}
+function ytFeedAny(ch){
+  if(ytKey()) return ytFeedApi(ch).catch(function(){ return ytFeed(ch); });
+  return ytFeed(ch);
+}
 function ytFeed(ch){
   return ytChannelId(ch).then(function(id){
     if(!id) return [];
@@ -3175,9 +3196,12 @@ function notifOpenVideo(vid){
 function primeNotifVideos(){
   var done = 0;
   YT_CHANNELS.forEach(function(ch, i){
-    ytFeed(ch).then(function(v){
-      (v||[]).forEach(function(x){ x.channel = ch.name; });
-      NOTIF_VIDEOS = NOTIF_VIDEOS.concat(v||[]);
+    ytFeedAny(ch).then(function(v){
+      (v||[]).forEach(function(x){
+        x.channel = ch.name;
+        for(var q=0;q<NOTIF_VIDEOS.length;q++){ if(NOTIF_VIDEOS[q].id === x.id) return; }
+        NOTIF_VIDEOS.push(x);
+      });
       if(++done === YT_CHANNELS.length){ refreshNotifs(); renderNotifList(); }
     }).catch(function(){ if(++done === YT_CHANNELS.length){ refreshNotifs(); } });
   });
