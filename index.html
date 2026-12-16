@@ -807,10 +807,6 @@
     <div class="card">
       <div class="lbl">Display</div>
       <div class="switch">
-        <div><b>High contrast</b></div>
-        <div class="toggle" id="tHc" role="switch" tabindex="0" aria-label="High contrast mode" onclick="toggleSetting('hc', this)"></div>
-      </div>
-      <div class="switch">
         <div><b>Dyslexia-friendly font</b></div>
         <div class="toggle" id="tDys" role="switch" tabindex="0" aria-label="Dyslexia friendly font" onclick="toggleSetting('dys', this)"></div>
       </div>
@@ -898,16 +894,24 @@
     </div>
 
     <div class="card">
+      <div class="lbl">Appearance</div>
+      <div class="switch" style="margin-top:14px">
+        <div><b>Theme</b><div class="small mut" id="themeLabel">Dark</div></div>
+        <button class="btn ghost sm" onclick="toggleTheme()">Switch</button>
+      </div>
+      <div class="switch">
+        <div><b>High contrast</b><div class="small mut">Stronger colours, easier to see</div></div>
+        <div class="toggle" id="tHc" role="switch" tabindex="0" aria-label="High contrast mode" onclick="toggleSetting('hc', this)"></div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="lbl">Settings</div>
       <button class="toolcard" style="margin-top:14px" onclick="go('access')">
         <span class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7"/></svg></span>
-        <span class="tmain"><b>Accessibility</b><span class="small mut">Display, text size, voice and reading speed</span></span>
+        <span class="tmain"><b>Accessibility</b><span class="small mut">Text size, voice and reading speed</span></span>
         <span class="tarrow" aria-hidden="true"></span>
       </button>
-      <div class="switch" style="margin-top:14px">
-        <div><b>Appearance</b><div class="small mut" id="themeLabel">Dark</div></div>
-        <button class="btn ghost sm" onclick="toggleTheme()">Switch</button>
-      </div>
       <div class="switch">
         <div><b>Connection</b></div>
         <div class="pill" role="status"><span class="dot" id="netdot"></span><span id="nettxt">Online</span></div>
