@@ -1232,6 +1232,39 @@ var TOOL_BACK = { news:"tools", weather:"tools", markets:"tools", notes:"tools",
   calc:"tools", timer:"tools", aqi:"tools", lookup:"tools", access:"profile" };
 function toolBack(){ go(TOOL_BACK[_view] || "tools"); }
 
+/* ---- phone back button ----
+   Every move — opening a screen, an app, or an old version — adds one entry to
+   the browser history, so the phone's Back button takes the user to the screen
+   they came from instead of leaving the site. */
+var _RESTORING = false;
+function navState(){
+  return { screen: _view,
+           app: (STORE_VIEW && STORE_VIEW.app !== undefined) ? STORE_VIEW.app : null,
+           ver: (STORE_VIEW && STORE_VIEW.ver !== undefined) ? STORE_VIEW.ver : null,
+           desc: !!STORE_DESC_OPEN,
+           old: STORE_OLD_SHOWN || 3 };
+}
+function navPush(){
+  if(_RESTORING) return;
+  try{ history.pushState(navState(), "", location.hash || ""); }catch(e){}
+}
+function navRestore(st){
+  if(!st) return;
+  _RESTORING = true;
+  try{
+    if(st.app === null || st.app === undefined){ STORE_VIEW = { app:null, ver:null }; }
+    else { STORE_VIEW = { app: st.app, ver: (st.ver === undefined ? 0 : st.ver) }; }
+    STORE_DESC_OPEN = !!st.desc;
+    STORE_OLD_SHOWN = st.old || 3;
+    var sc = st.screen || "home";
+    go(sc, null, true);
+    if(sc === "store") renderStore();
+  } finally { _RESTORING = false; }
+}
+window.addEventListener("popstate", function(e){
+  if(e.state){ navRestore(e.state); }
+  else { _RESTORING = true; try{ go("home", null, true); } finally { _RESTORING = false; } }
+});
 function go(name, el, noPush){
   var secs = TABS[name] || [name];
   var all = document.querySelectorAll(".screen");
@@ -1253,6 +1286,8 @@ function go(name, el, noPush){
 
   var first=$("s-"+secs[0]);
   if(first && !noPush){ setTimeout(function(){ try{ first.focus({preventScroll:true}); }catch(e){ try{ first.focus(); }catch(e2){} } }, 60); }
+
+  if(!noPush) navPush();
 }
 function openAccess(){ go("access"); }
 
@@ -2616,10 +2651,10 @@ function loadStoreFiles(){
       $("storeList").innerHTML='<div class="card"><div class="err">TD Store is busy right now. Please try again in a moment.</div></div>';
     });
 }
-function storeBack(){ PENDING_APP = null; STORE_VIEW.app = null; STORE_VIEW.ver = null; STORE_DESC_OPEN = false; renderStore(); }
-function storeOpenApp(i){ STORE_VIEW.app = i; STORE_VIEW.ver = 0; STORE_DESC_OPEN = false; STORE_OLD_SHOWN = 3; renderStore(); }
+function storeBack(){ PENDING_APP = null; STORE_VIEW.app = null; STORE_VIEW.ver = null; STORE_DESC_OPEN = false; renderStore(); navPush(); }
+function storeOpenApp(i){ STORE_VIEW.app = i; STORE_VIEW.ver = 0; STORE_DESC_OPEN = false; STORE_OLD_SHOWN = 3; renderStore(); navPush(); }
 function storeMoreOld(){ STORE_OLD_SHOWN += 3; renderStore(); }
-function storeOpenVer(i){ STORE_VIEW.ver = i; STORE_DESC_OPEN = false; renderStore(); }
+function storeOpenVer(i){ STORE_VIEW.ver = i; STORE_DESC_OPEN = false; renderStore(); navPush(); }
 
 
 function afterDownload(){
@@ -3275,6 +3310,8 @@ paintProfile();
   setTimeout(tickClock,1000);
 })();
 refreshAll();
+/* the very first entry is the home screen, so Back from it leaves the site */
+try{ history.replaceState(navState(), "", location.hash || ""); }catch(e){}
 if(state.city.lat==null){ useMyLocation(true); } else { loadWeather(); }
 setTimeout(function(){ loadNews(); }, 600);
 setInterval(function(){ loadCrypto(); }, 120000);
