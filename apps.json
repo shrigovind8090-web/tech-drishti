@@ -7,7 +7,8 @@
       "downloads": 6,
       "developer": "Tech Drishti",
       "apk": "TD_Screen_Recorder_v1.2.apk",
-      "updated": "2026-12-18T05:46:33Z"
+      "updated": "2026-12-18T05:46:33Z",
+      "versions": 3
     },
     {
       "name": "TD TalkBack",
@@ -16,7 +17,8 @@
       "downloads": 14,
       "developer": "Tech Drishti",
       "apk": "TD_TalkBack_1.2.apk",
-      "updated": "2026-12-17T04:27:55Z"
+      "updated": "2026-12-17T04:27:55Z",
+      "versions": 3
     },
     {
       "name": "OmniCalc Ultimate",
@@ -25,7 +27,8 @@
       "downloads": 77,
       "developer": "Tech Drishti",
       "apk": "OmniCalc_Ultimate_1.01.apk",
-      "updated": "2026-11-14T09:42:44Z"
+      "updated": "2026-11-14T09:42:44Z",
+      "versions": 1
     },
     {
       "name": "NovaNote",
@@ -34,7 +37,8 @@
       "downloads": 135,
       "developer": "Tech Drishti",
       "apk": "NovaNote-1.0.0.apk",
-      "updated": "2026-11-14T04:19:37Z"
+      "updated": "2026-11-14T04:19:37Z",
+      "versions": 1
     }
   ],
   "generated": "2026-12-18"
