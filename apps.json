@@ -1,0 +1,41 @@
+{
+  "apps": [
+    {
+      "name": "TD Screen Recorder",
+      "version": "1.2",
+      "size": 216291,
+      "downloads": 6,
+      "developer": "Tech Drishti",
+      "apk": "TD_Screen_Recorder_v1.2.apk",
+      "updated": "2026-12-18T05:46:33Z"
+    },
+    {
+      "name": "TD TalkBack",
+      "version": "1.2",
+      "size": 47327914,
+      "downloads": 14,
+      "developer": "Tech Drishti",
+      "apk": "TD_TalkBack_1.2.apk",
+      "updated": "2026-12-17T04:27:55Z"
+    },
+    {
+      "name": "OmniCalc Ultimate",
+      "version": "1.01",
+      "size": 8244295,
+      "downloads": 77,
+      "developer": "Tech Drishti",
+      "apk": "OmniCalc_Ultimate_1.01.apk",
+      "updated": "2026-11-14T09:42:44Z"
+    },
+    {
+      "name": "NovaNote",
+      "version": "1.0.0",
+      "size": 95547,
+      "downloads": 135,
+      "developer": "Tech Drishti",
+      "apk": "NovaNote-1.0.0.apk",
+      "updated": "2026-11-14T04:19:37Z"
+    }
+  ],
+  "generated": "2026-12-18"
+}
