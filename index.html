@@ -950,6 +950,12 @@
       </div>
     </div>
 
+    <div class="card" id="authAppsCard">
+      <div class="lbl">Authorized apps</div>
+      <p class="small mut" id="authAppsNote" style="margin-top:10px">Apps you have allowed to use your Tech Drishti account appear here. Remove one and it is signed out straight away.</p>
+      <div id="authAppsList" style="margin-top:10px"></div>
+    </div>
+
     
 
 
@@ -3356,6 +3362,88 @@ if(String(location.hash||"").indexOf("#app=") === 0){
 } else if(String(location.hash||"") === "#store"){
   setTimeout(function(){ go("store"); }, 800);
 }
+
+/* ---- Authorized apps: the other side of the /connect consent page ---- */
+var AUTHAPPS = { ready:false, loading:false, db:null };
+
+function authAppsLoad(){
+  var box = $("authAppsList"); if(!box) return;
+  var note = $("authAppsNote");
+  var u = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+  if(!u){
+    box.innerHTML = "";
+    if(note) note.textContent = "Sign in to see the apps you have allowed.";
+    return;
+  }
+  if(AUTHAPPS.loading) return;
+  AUTHAPPS.loading = true;
+  if(note) note.textContent = "Loading…";
+
+  var done = function(){
+    try{
+      AUTHAPPS.db = AUTHAPPS.db || firebase.firestore();
+      AUTHAPPS.db.collection("authorized").doc(u.uid).collection("apps").get()
+        .then(function(snap){
+          AUTHAPPS.loading = false;
+          box.innerHTML = "";
+          if(snap.empty){
+            if(note) note.textContent = "No apps are connected to your account yet.";
+            return;
+          }
+          if(note) note.textContent = "Apps you have allowed to use your Tech Drishti account.";
+          snap.forEach(function(doc){
+            var d = doc.data() || {};
+            var row = document.createElement("div");
+            row.className = "switch";
+            row.style.marginTop = "10px";
+            var left = document.createElement("div");
+            var b = document.createElement("b"); b.textContent = d.name || doc.id;
+            var sub = document.createElement("div"); sub.className = "small mut";
+            sub.textContent = "Connected " + (d.grantedAt ? String(d.grantedAt).slice(0,10) : "recently");
+            left.appendChild(b); left.appendChild(sub);
+            var btn = document.createElement("button");
+            btn.className = "btn ghost sm";
+            btn.textContent = "Remove";
+            btn.setAttribute("aria-label", "Remove " + (d.name || doc.id));
+            btn.onclick = function(){
+              btn.disabled = true; btn.textContent = "Removing…";
+              AUTHAPPS.db.collection("authorized").doc(u.uid).collection("apps").doc(doc.id).delete()
+                .then(function(){ authAppsLoad(); })
+                .catch(function(e){ btn.disabled = false; btn.textContent = "Remove"; toast("Could not remove: " + e.message); });
+            };
+            row.appendChild(left); row.appendChild(btn);
+            box.appendChild(row);
+          });
+        })
+        .catch(function(e){
+          AUTHAPPS.loading = false;
+          if(note) note.textContent = "Could not load your apps: " + e.message;
+        });
+    }catch(e){
+      AUTHAPPS.loading = false;
+      if(note) note.textContent = "Could not load your apps: " + e.message;
+    }
+  };
+
+  if(typeof firebase !== "undefined" && firebase.firestore){ done(); return; }
+  var sc = document.createElement("script");
+  sc.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js";
+  sc.onload = done;
+  sc.onerror = function(){ AUTHAPPS.loading = false; if(note) note.textContent = "Could not reach the app list."; };
+  document.head.appendChild(sc);
+}
+
+(function(){
+  var prev = window.go;
+  if(typeof prev === "function"){
+    window.go = function(name, el, noPush){
+      var r = prev.apply(this, arguments);
+      if(name === "profile") setTimeout(authAppsLoad, 400);
+      return r;
+    };
+  }
+})();
+
 </script>
 </body>
 </html>
