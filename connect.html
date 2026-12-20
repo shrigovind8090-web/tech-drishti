@@ -81,6 +81,7 @@ function q(name, fallback) {
 var APP = {
   id: q("app", "unknown"),
   name: q("name", "An app"),
+  device: q("device", ""),
   perms: q("perms", "profile").split(",").map(function (p) { return p.trim(); }).filter(Boolean)
 };
 
@@ -162,12 +163,16 @@ document.getElementById("denyBtn").addEventListener("click", function () {
 document.getElementById("allowBtn").addEventListener("click", function () {
   if (!user) { say("Please sign in first."); return; }
   say("Connecting…");
-  db.collection("authorized").doc(user.uid).collection("apps").doc(APP.id).set({
+  var record = {
     name: APP.name,
     permissions: APP.perms,
     grantedAt: new Date().toISOString(),
-    email: user.email || ""
-  }).then(function () {
+    email: user.email || "",
+    uid: user.uid
+  };
+  var jobs = [db.collection("authorized").doc(user.uid).collection("apps").doc(APP.id).set(record)];
+  if (APP.device) jobs.push(db.collection("authorizedByDevice").doc(APP.device).set(record));
+  Promise.all(jobs).then(function () {
     document.getElementById("actions").classList.add("hide");
     say("Connected. You can return to " + APP.name + " now. You can remove it any time in Settings, under Authorized apps.");
   }).catch(function (e) {
