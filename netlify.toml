@@ -1,3 +1,8 @@
+[[redirects]]
+  from = "/connect"
+  to = "/connect.html"
+  status = 200
+
 [build]
   command = "echo 'Tech Drishti is a static site - nothing to build'"
   publish = "."
