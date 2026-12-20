@@ -2438,6 +2438,21 @@ function applyPendingApp(){
   }
 }
 function storeOpenFromList(i){ PENDING_APP = null; storeOpenApp(i); }
+
+/* ---- download counter ----
+   Internet Archive does not publish per-file counts, so we keep our own.
+   One document per app, the number lives in a field called count. */
+function countDownload(appName){
+  try{
+    if(typeof firebase === "undefined" || !firebase.firestore) return;
+    var slug = appSlug(appName);
+    var db = firebase.firestore();
+    var ref = db.collection("downloads").doc(slug);
+    ref.set({ name: appName, count: firebase.firestore.FieldValue.increment(1),
+              last: new Date().toISOString() }, { merge:true }).catch(function(){});
+  }catch(e){}
+}
+
 async function startDownload(btn){
   var url  = btn.getAttribute("data-url");
   var name = btn.getAttribute("data-name") || "app.apk";
@@ -2445,6 +2460,7 @@ async function startDownload(btn){
   var live = $("dlLive");
   function say(t){ if(live) live.textContent = t; }
 
+  countDownload(btn.getAttribute("data-app") || name);
   var ours = url.indexOf("https://tech-drishti.vercel.app/") === 0;
   if(!ours){
     /* not hosted here — hand it straight to the browser so nothing can block it */
@@ -2842,7 +2858,7 @@ function renderStoreVersion(box){
       '</div>'+
       (dl
         ? '<button class="btn" style="margin-top:18px; width:100%; padding:17px; font-size:17px; border-radius:16px" '+
-            'data-url="'+escAttr(dl)+'" data-name="'+escAttr(appSlug(a.name)+"-"+String(v.version||"1")+".apk")+'" '+
+            'data-url="'+escAttr(dl)+'" data-app="'+escAttr(a.name)+'" data-name="'+escAttr(appSlug(a.name)+"-"+String(v.version||"1")+".apk")+'" '+
             'id="dlBtn" onclick="startDownload(this)">Install</button>'+
             '<div class="dlprog" id="dlProg" aria-hidden="true"><i></i></div>'+
             '<button class="btn ghost" id="dlAgain" hidden style="margin-top:10px; width:100%" '+
