@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect an app to Tech Drishti</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0A0F1E;--card:#161F36;--fg:#E8EDF7;--mut:#93A0C0;--acc:#7DD3FC;--pri:#4F46E5;--danger:#F87171;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px}
+  p{margin:0 0 12px;color:var(--mut)}
+  .card{background:var(--card);border-radius:16px;padding:20px;margin:16px 0}
+  .app{display:flex;align-items:center;gap:14px}
+  .app .icon{width:48px;height:48px;border-radius:12px;background:#4F46E5;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+  .app .name{font-weight:700;font-size:18px}
+  ul{margin:8px 0 0;padding-left:20px}
+  li{margin:6px 0}
+  button{font:inherit;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;width:100%;margin-top:10px}
+  .primary{background:var(--pri);color:#fff}
+  .ghost{background:#1E293B;color:var(--fg)}
+  .danger{background:transparent;color:var(--danger);border:1px solid #7f1d1d}
+  .status{min-height:24px;font-size:14px;color:var(--acc);margin-top:12px}
+  .hide{display:none}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Connect an app to Tech Drishti</h1>
+  <p>An app is asking to use your Tech Drishti account.</p>
+
+  <div class="card" id="appCard">
+    <div class="app">
+      <div class="icon" id="appIcon" aria-hidden="true">TD</div>
+      <div>
+        <div class="name" id="appName">An app</div>
+        <div class="mut" id="appId" style="color:var(--mut);font-size:13px"></div>
+      </div>
+    </div>
+    <p style="margin-top:16px">It is asking for:</p>
+    <ul id="permList"></ul>
+  </div>
+
+  <div class="card hide" id="signInCard">
+    <p>Sign in to your Tech Drishti account first. Nothing is shared until you press Continue.</p>
+    <button class="primary" id="googleBtn">Continue with Google</button>
+  </div>
+
+  <div id="actions" class="hide">
+    <button class="primary" id="allowBtn">Continue</button>
+    <button class="ghost" id="denyBtn">Deny</button>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBES_EgNONBZnaXPKKePH0qRU18kxwIcS4",
+  authDomain: "tech-drishti.firebaseapp.com",
+  projectId: "tech-drishti",
+  storageBucket: "tech-drishti.firebasestorage.app",
+  messagingSenderId: "447024040002",
+  appId: "1:447024040002:web:f90d7f4d0db1c9a8e3c5db"
+};
+
+var PERMS = {
+  profile: "Your name, email address and profile photo",
+  apps: "The list of apps you have published",
+  publish: "Publish new versions of your apps"
+};
+
+function q(name, fallback) {
+  var v = new URLSearchParams(location.search).get(name);
+  return (v && v.trim()) ? v.trim() : fallback;
+}
+
+var APP = {
+  id: q("app", "unknown"),
+  name: q("name", "An app"),
+  perms: q("perms", "profile").split(",").map(function (p) { return p.trim(); }).filter(Boolean)
+};
+
+document.getElementById("appName").textContent = APP.name;
+document.getElementById("appId").textContent = APP.id;
+document.getElementById("appIcon").textContent = APP.name.slice(0, 2).toUpperCase();
+
+var list = document.getElementById("permList");
+APP.perms.forEach(function (p) {
+  var li = document.createElement("li");
+  li.textContent = PERMS[p] || p;
+  list.appendChild(li);
+});
+
+var statusEl = document.getElementById("status");
+function say(t) { statusEl.textContent = t; }
+
+var auth = null, db = null, user = null;
+
+function loadSdk(cb) {
+  var a = document.createElement("script");
+  a.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+  a.onload = function () {
+    var b = document.createElement("script");
+    b.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js";
+    b.onload = function () {
+      var c = document.createElement("script");
+      c.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js";
+      c.onload = function () {
+        try {
+          firebase.initializeApp(FIREBASE_CONFIG);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          cb(null);
+        } catch (e) { cb(e); }
+      };
+      c.onerror = function () { cb(new Error("firestore sdk")); };
+      document.head.appendChild(c);
+    };
+    b.onerror = function () { cb(new Error("auth sdk")); };
+    document.head.appendChild(b);
+  };
+  a.onerror = function () { cb(new Error("app sdk")); };
+  document.head.appendChild(a);
+}
+
+function showSignedIn(u) {
+  user = u;
+  document.getElementById("signInCard").classList.add("hide");
+  document.getElementById("actions").classList.remove("hide");
+  say("Signed in as " + (u.email || "your account") + ". Nothing is shared until you press Continue.");
+  document.getElementById("allowBtn").focus();
+}
+
+function showSignIn() {
+  user = null;
+  document.getElementById("signInCard").classList.remove("hide");
+  document.getElementById("actions").classList.add("hide");
+  say("Please sign in first.");
+}
+
+loadSdk(function (err) {
+  if (err) { say("The sign-in service could not start: " + err.message); return; }
+  auth.onAuthStateChanged(function (u) { if (u) showSignedIn(u); else showSignIn(); });
+});
+
+document.getElementById("googleBtn").addEventListener("click", function () {
+  var provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(function (e) {
+    say("Sign-in failed: " + e.message);
+  });
+});
+
+document.getElementById("denyBtn").addEventListener("click", function () {
+  document.getElementById("actions").classList.add("hide");
+  say("Denied. " + APP.name + " was not connected to your account.");
+});
+
+document.getElementById("allowBtn").addEventListener("click", function () {
+  if (!user) { say("Please sign in first."); return; }
+  say("Connecting…");
+  db.collection("authorized").doc(user.uid).collection("apps").doc(APP.id).set({
+    name: APP.name,
+    permissions: APP.perms,
+    grantedAt: new Date().toISOString(),
+    email: user.email || ""
+  }).then(function () {
+    document.getElementById("actions").classList.add("hide");
+    say("Connected. You can return to " + APP.name + " now. You can remove it any time in Settings, under Authorized apps.");
+  }).catch(function (e) {
+    say("Could not connect: " + e.message);
+  });
+});
+</script>
+</body>
+</html>
