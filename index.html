@@ -2013,7 +2013,7 @@ function startAuth(){
   if(!FIREBASE_CONFIG) return;
   fbLoad(function(err){
     if(err){ AUTH.failed = true; setGateNote(); return; }
-    AUTH.ready = true; setGateNote();
+    AUTH.ready = true; setGateNote(); finishRedirectSignIn();
     try{
       firebase.auth().getRedirectResult().then(function(res){
         if(RETURNING_FROM_REDIRECT && (!res || !res.user)){
@@ -2039,20 +2039,31 @@ function gateErr(msg){
   if(!msg){ el.hidden = true; el.textContent = ""; return; }
   el.hidden = false; el.textContent = msg;
 }
+function finishRedirectSignIn(){
+  try{
+    if(typeof firebase === "undefined" || !firebase.auth) return;
+    firebase.auth().getRedirectResult().then(function(res){
+      if(res && res.user){
+        state.auth = { mode:"user", name: res.user.displayName || "", email: res.user.email || "", photo: res.user.photoURL || "" };
+        save(); closeGate(); paintProfile();
+      }
+    }).catch(function(e){ gateErr(friendlyAuthError(e)); });
+  }catch(e){}
+}
+
 function signInGoogle(){
   if(!authReadyOrTell()) return;
   gateErr("");
   try{
     var provider = new firebase.auth.GoogleAuthProvider();
-    /* Popup first on every device: it survives modern mobile browsers much
-       better than a full-page redirect. Redirect is only the fallback. */
-    firebase.auth().signInWithPopup(provider).catch(function(e){
+    /* Phones block popups far more often than desktops, and a popup that gets
+       blocked looks like "sign-in never finishes". A full-page redirect works
+       everywhere, so that is what we do first now. */
+    gateErr("Opening Google…");
+    firebase.auth().signInWithRedirect(provider).catch(function(e){
       var c = (e && e.code) ? e.code : "";
-      if(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return;
-      if(c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/web-storage-unsupported"){
-        gateErr("Opening the sign-in page…");
-        try{ firebase.auth().signInWithRedirect(provider).catch(function(e2){ gateErr(friendlyAuthError(e2)); }); }
-        catch(e2){ gateErr(friendlyAuthError(e2)); }
+      if(c === "auth/operation-not-supported-in-this-environment" || c === "auth/popup-blocked"){
+        firebase.auth().signInWithPopup(provider).catch(function(e2){ gateErr(friendlyAuthError(e2)); });
         return;
       }
       gateErr(friendlyAuthError(e));
