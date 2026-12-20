@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/app/:slug", "destination": "/app/:slug.html" }
+    { "source": "/app/:slug", "destination": "/app/:slug.html" },
+    { "source": "/connect", "destination": "/connect.html" }
   ]
 }
