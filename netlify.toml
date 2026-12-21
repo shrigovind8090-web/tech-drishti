@@ -1,4 +1,14 @@
 [[redirects]]
+  from = "/legal/:app/privacy"
+  to = "/legal/:app/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/legal/:app/terms"
+  to = "/legal/:app/terms.html"
+  status = 200
+
+[[redirects]]
   from = "/connect"
   to = "/connect.html"
   status = 200
