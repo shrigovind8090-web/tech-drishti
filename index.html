@@ -3391,12 +3391,14 @@ paintProfile();
 })();
 refreshAll();
 /* the very first entry is the home screen, so Back from it leaves the site */
-try{ history.replaceState(navState(), "", pathFor(_view)); }catch(e){}
-/* open the screen the address asks for, so every page can be linked and indexed */
+/* open the screen the address asks for, so every page can be linked and indexed.
+   The path is read BEFORE anything rewrites it. */
 try{
-  var _startView = viewForPath(location.pathname);
+  var _arrivedOn = location.pathname;
+  var _startView = viewForPath(_arrivedOn);
   if(_startView && _startView !== _view){ _RESTORING = true; try{ go(_startView, null, true); } finally { _RESTORING = false; } }
 }catch(e){}
+try{ history.replaceState(navState(), "", pathFor(_view)); }catch(e){}
 if(state.city.lat==null){ useMyLocation(true); } else { loadWeather(); }
 setTimeout(function(){ loadNews(); }, 600);
 setInterval(function(){ loadCrypto(); }, 120000);
