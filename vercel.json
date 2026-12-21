@@ -15,6 +15,62 @@
     {
       "source": "/legal/:app/terms",
       "destination": "/legal/:app/terms.html"
+    },
+    {
+      "source": "/tools",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/news",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/weather",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/markets",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/notes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/calculator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/timer",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/air-quality",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/india-lookups",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ai",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/store",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/videos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/settings/accessibility",
+      "destination": "/index.html"
     }
   ]
 }
