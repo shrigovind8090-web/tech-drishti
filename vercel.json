@@ -1,6 +1,20 @@
 {
   "rewrites": [
-    { "source": "/app/:slug", "destination": "/app/:slug.html" },
-    { "source": "/connect", "destination": "/connect.html" }
+    {
+      "source": "/app/:slug",
+      "destination": "/app/:slug.html"
+    },
+    {
+      "source": "/connect",
+      "destination": "/connect.html"
+    },
+    {
+      "source": "/legal/:app/privacy",
+      "destination": "/legal/:app/privacy.html"
+    },
+    {
+      "source": "/legal/:app/terms",
+      "destination": "/legal/:app/terms.html"
+    }
   ]
 }
