@@ -22,3 +22,73 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+
+[[redirects]]
+  from = "/tools"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/news"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/weather"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools/markets"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools/notes"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools/calculator"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools/timer"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools/air-quality"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools/india-lookups"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/ai"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/store"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/videos"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings/accessibility"
+  to = "/index.html"
+  status = 200
