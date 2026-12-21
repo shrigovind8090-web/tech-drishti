@@ -1263,6 +1263,19 @@ var TAB_OF = { home:"home", tools:"tools", ai:"ai", profile:"profile",
   news:"tools", weather:"tools", markets:"tools", notes:"tools", access:"profile", calc:"tools", timer:"tools", aqi:"tools", lookup:"tools", admin:"profile", store:"store", videos:"videos" };
 var VIEW_LABEL = { tools:"Tools", news:"Live News", weather:"Weather", markets:"Markets & knowledge",
   notes:"My notes", access:"Accessibility", ai:"Assistant", profile:"Profile", calc:"Calculator", timer:"Timer & stopwatch", aqi:"Air quality", lookup:"India lookups", admin:"Admin panel", store:"TD Store", videos:"Videos" };
+var VIEW_PATH = {
+  home:"/", tools:"/tools", news:"/news", weather:"/weather", markets:"/tools/markets",
+  notes:"/tools/notes", calc:"/tools/calculator", timer:"/tools/timer", aqi:"/tools/air-quality",
+  lookup:"/tools/india-lookups", ai:"/ai", store:"/store", videos:"/videos",
+  profile:"/settings", access:"/settings/accessibility"
+};
+var PATH_VIEW = (function(){ var m={}; for(var k in VIEW_PATH) m[VIEW_PATH[k]]=k; return m; })();
+function pathFor(view){ return VIEW_PATH[view] || "/"; }
+function viewForPath(path){
+  var clean = (path || "/").replace(/\/+$/,"") || "/";
+  return PATH_VIEW[clean] || null;
+}
+
 var _navStack = ["home"];
 var _view = "home";
 /* a tool goes back to the Tools list; the two settings screens go back to Profile */
@@ -1284,7 +1297,7 @@ function navState(){
 }
 function navPush(){
   if(_RESTORING) return;
-  try{ history.pushState(navState(), "", location.hash || ""); }catch(e){}
+  try{ history.pushState(navState(), "", pathFor(_view)); }catch(e){}
 }
 function navRestore(st){
   if(!st) return;
@@ -3378,7 +3391,12 @@ paintProfile();
 })();
 refreshAll();
 /* the very first entry is the home screen, so Back from it leaves the site */
-try{ history.replaceState(navState(), "", location.hash || ""); }catch(e){}
+try{ history.replaceState(navState(), "", pathFor(_view)); }catch(e){}
+/* open the screen the address asks for, so every page can be linked and indexed */
+try{
+  var _startView = viewForPath(location.pathname);
+  if(_startView && _startView !== _view){ _RESTORING = true; try{ go(_startView, null, true); } finally { _RESTORING = false; } }
+}catch(e){}
 if(state.city.lat==null){ useMyLocation(true); } else { loadWeather(); }
 setTimeout(function(){ loadNews(); }, 600);
 setInterval(function(){ loadCrypto(); }, 120000);
